@@ -1,2 +1,5 @@
 cats
 src/test.c
+
+# Thats my preferences, not yours.
+.clangd

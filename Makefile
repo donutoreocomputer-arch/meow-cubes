@@ -1,6 +1,6 @@
 CC = clang
-CFLAGS = -Wall -Wextra -Wpedantic -std=c23 -lraylib -o $(BIN) -g
-SRC = src/main.c
+CFLAGS = -Wall -Wextra -Wpedantic -std=c23 -lraylib -o $(BIN) -g -Iinclude
+SRC = src/main.c src/collision.c
 BIN = cats
 
 .PHONY: all build clean

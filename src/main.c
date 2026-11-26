@@ -1,6 +1,8 @@
 #include <raylib.h>
 #include <raymath.h>
 #include <stdbool.h>
+#include "collision.h"
+#include "types.h"
 
 /*
  * Meow Cubes - A game where the main objective it to throw cubes at cats.
@@ -14,51 +16,16 @@
 #define SCREEN_X GetScreenWidth()
 #define SCREEN_Y GetScreenHeight()
 
-typedef struct {
-    char *model;
-    bool hit;
-    bool held;
-    Vector3 position;
-    Vector3 velocity; /* Fiziks! */
-} MeowCube;
-
-void check_fence_collision(Camera3D *camera) {
-    if (camera->position.x < -15.5f) camera->position.x = -15.5f;
-    if (camera->position.x > 15.5f ) camera->position.x = 15.5f;
-    if (camera->position.z < -15.5f) camera->position.z = -15.5f;
-    if (camera->position.z > 15.5f ) camera->position.z = 15.5f;
-}
-
-/* ...What the what? */
 void throw_meowcube(MeowCube *cube, Vector3 direction, float force) {
     cube->velocity = Vector3Scale(direction, force);
 }
 
 void update_meowcube(MeowCube *cube, Vector3 cat_position) {
-    cube->position = Vector3Add(cube->position, Vector3Scale(cube->velocity, GetFrameTime()));
-    if (CheckCollisionSpheres(cube->position, 0.5f, cat_position, 0.8f)) {
-        cube->velocity = Vector3Zero(); /* If cube has hit cat, make velocity 0. */
-        cube->hit = true;
-    }
-
-    if (cube->position.y < 2.0f) {
-        if (cube->position.x < -15.5f) {
-            cube->position.x = -15.5f;
-            cube->velocity = Vector3Zero();
-        } if (cube->position.x > 15.5f ) {
-            cube->position.x = 15.5f;
-            cube->velocity = Vector3Zero();
-        } if (cube->position.z < -15.5f) {
-            cube->position.z = -15.5f;
-            cube->velocity = Vector3Zero();
-        } if (cube->position.z > 15.5f ) {
-            cube->position.z = 15.5f;
-            cube->velocity = Vector3Zero();
-        } if (cube->position.y < 0.5f) {
-            cube->position.y = 0.5f;
-            cube->velocity = Vector3Zero();
-        }
-    }
+    cube->position = Vector3Add(cube->position,
+                                Vector3Scale(cube->velocity, GetFrameTime()));
+    
+    check_cat_collision(cube, cat_position);
+    check_cube_fence_collision(cube);
 }
 
 int main(void) {
@@ -121,8 +88,11 @@ int main(void) {
         for (int i = -16; i <= 16; i++) {
             DrawModel(fence, (Vector3){i, 0, -16}, 1, RAYWHITE);
             DrawModel(fence, (Vector3){i, 0, 16}, 1, RAYWHITE);
-            DrawModelEx(fence,(Vector3){-16, 0, i}, (Vector3){0, 1, 0}, 90, (Vector3){1, 1, 1}, RAYWHITE);
-            DrawModelEx(fence, (Vector3){16, 0, i}, (Vector3){0, 1, 0}, 90, (Vector3){1, 1, 1}, RAYWHITE);
+            DrawModelEx(fence,(Vector3){-16, 0, i}, (Vector3){0, 1, 0}, 90,
+                        (Vector3){1, 1, 1}, RAYWHITE);
+
+            DrawModelEx(fence, (Vector3){16, 0, i}, (Vector3){0, 1, 0}, 90,
+                        (Vector3){1, 1, 1}, RAYWHITE);
         }
         
         EndMode3D();

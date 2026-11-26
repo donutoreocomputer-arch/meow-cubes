@@ -1,6 +1,6 @@
 #include <raylib.h>
 #include <raymath.h>
-#include <stdbool.h> // Mabye just use int?
+#include <stdbool.h>
 
 /*
  * Meow Cubes - A game where the main objective it to throw cubes at cats.
@@ -16,6 +16,8 @@
 
 typedef struct {
     char *model;
+    bool hit;
+    bool held;
     Vector3 position;
     Vector3 velocity; /* Fiziks! */
 } MeowCube;
@@ -29,7 +31,6 @@ void check_fence_collision(Camera3D *camera) {
 
 /* ...What the what? */
 void throw_meowcube(MeowCube *cube, Vector3 direction, float force) {
-    direction = Vector3Normalize(direction);
     cube->velocity = Vector3Scale(direction, force);
 }
 
@@ -37,6 +38,7 @@ void update_meowcube(MeowCube *cube, Vector3 cat_position) {
     cube->position = Vector3Add(cube->position, Vector3Scale(cube->velocity, GetFrameTime()));
     if (CheckCollisionSpheres(cube->position, 0.5f, cat_position, 0.8f)) {
         cube->velocity = Vector3Zero(); /* If cube has hit cat, make velocity 0. */
+        cube->hit = true;
     }
 
     if (cube->position.y < 2.0f) {
@@ -66,7 +68,6 @@ int main(void) {
 
     /* Initialize variables */
     char *title = "Meow Cubes v0";
-    bool got_cube = false;
     Vector3 cat_position = { 0.0f, 0.0f, 0.0f };
 
     Model kitty = LoadModel("assets/animal-cat.glb");
@@ -92,7 +93,7 @@ int main(void) {
         check_fence_collision(&camera);
         BeginDrawing();
         ClearBackground(DARKGRAY);
-        if (got_cube == true) {
+        if (the_default.held == true) {
             Vector3 direction = Vector3Subtract(camera.target,camera.position);
             direction = Vector3Normalize(direction);
             Vector3 offset = Vector3Scale(direction, 2.0f); 
@@ -100,14 +101,14 @@ int main(void) {
 
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                 throw_meowcube(&the_default, direction, 10.0f);
-                got_cube = false;
+                the_default.held = false;
             }
         } else {
             update_meowcube(&the_default, cat_position);
 
             /* FIXME: Make it check if the player is next to the square. */
             if (IsKeyPressed(KEY_E)) {
-                got_cube = true;
+                the_default.held = true;
             }
         }
 

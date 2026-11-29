@@ -10,4 +10,9 @@ typedef struct {
     Vector3 velocity; /* Fiziks! */
 } MeowCube;
 
+typedef struct {
+    int koins;
+    Camera3D camera;
+} Player;
+
 #endif

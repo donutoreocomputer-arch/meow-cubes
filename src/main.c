@@ -1,6 +1,7 @@
 #include <raylib.h>
 #include <raymath.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include "collision.h"
 #include "types.h"
 
@@ -18,13 +19,14 @@
 
 void throw_meowcube(MeowCube *cube, Vector3 direction, float force) {
     cube->velocity = Vector3Scale(direction, force);
+    cube->hit = false;
 }
 
-void update_meowcube(MeowCube *cube, Vector3 cat_position) {
+void update_meowcube(MeowCube *cube, Vector3 cat_position, Player *player) {
     cube->position = Vector3Add(cube->position,
                                 Vector3Scale(cube->velocity, GetFrameTime()));
     
-    check_cat_collision(cube, cat_position);
+    check_cat_collision(cube, cat_position, player);
     check_cube_fence_collision(cube);
 }
 
@@ -35,13 +37,16 @@ int main(void) {
 
     /* Initialize variables */
     char *title = "Meow Cubes v0";
+    char koins_txt[64] = "...";
     Vector3 cat_position = { 0.0f, 0.0f, 0.0f };
-
     Model kitty = LoadModel("assets/animal-cat.glb");
     Model grass = LoadModel("assets/grass.glb");
     Model fence = LoadModel("assets/fence.glb");
+
     MeowCube the_default = {
         .model = "5-Year-Old Sister's cube",
+        .hit = false,
+        .held = false,
         .position = { -2.0f, 1.0f, 0.0f },
         .velocity = { 0.0f, 0.0f, 0.0f }
     };
@@ -53,6 +58,10 @@ int main(void) {
     camera.up         = (Vector3){ 0.0f, 1.0f, 0.0f };
     camera.fovy       = 45.0f;
     camera.projection = CAMERA_PERSPECTIVE;
+    Player player = {
+        .camera = camera, /* Use main camera */
+        .koins = 0
+    };
 
     /* Main loop */
     while (!WindowShouldClose()) {
@@ -71,7 +80,7 @@ int main(void) {
                 the_default.held = false;
             }
         } else {
-            update_meowcube(&the_default, cat_position);
+            update_meowcube(&the_default, cat_position, &player);
 
             /* FIXME: Make it check if the player is next to the square. */
             if (IsKeyPressed(KEY_E)) {
@@ -98,9 +107,11 @@ int main(void) {
         EndMode3D();
 
         /* 2D UI */
+        snprintf(koins_txt, 64, "Koins: %d", player.koins);
         int title_width = MeasureText(title, 32);
         DrawText(title, (SCREEN_X - title_width) / 2, 10, 32, RAYWHITE);
-        DrawFPS(10, 50);
+        DrawText(koins_txt, 20, 50, 24, GOLD);
+        DrawFPS(10, 10);
         EndDrawing();
     }
 

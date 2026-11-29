@@ -32,9 +32,12 @@ void check_cube_fence_collision(MeowCube *cube) {
     }
 }
 
-void check_cat_collision(MeowCube *cube, Vector3 cat_position) {
+void check_cat_collision(MeowCube *cube, Vector3 cat_position, Player *player) {
     if (CheckCollisionSpheres(cube->position, 0.5f, cat_position, 0.8f)) { 
         cube->velocity = Vector3Zero();
-        cube->hit = true;
+        if (!cube->hit) {
+            cube->hit = true;
+            player->koins += 4;
+        }
     }
 }

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include "collision.h"
 #include "types.h"
+#include "render.h"
 
 /*
  * Meow Cubes - A game where the main objective it to throw cubes at cats.
@@ -13,9 +14,6 @@
  * edit, modify or distribute this source code. Check the LICENSE file for
  * more information.
  */
-
-#define SCREEN_X GetScreenWidth()
-#define SCREEN_Y GetScreenHeight()
 
 void throw_meowcube(MeowCube *cube, Vector3 direction, float force) {
     cube->velocity = Vector3Scale(direction, force);
@@ -37,7 +35,6 @@ int main(void) {
 
     /* Initialize variables */
     char *title = "Meow Cubes v0";
-    char koins_txt[64] = "...";
     Vector3 cat_position = { 0.0f, 0.0f, 0.0f };
     Model kitty = LoadModel("assets/animal-cat.glb");
     Model grass = LoadModel("assets/grass.glb");
@@ -87,31 +84,8 @@ int main(void) {
             }
         }
 
-        /* 3D Stuff */
-        BeginMode3D(camera);
-
-        DrawModel(kitty, cat_position, 1.0f, RAYWHITE);
-        DrawModel(grass, (Vector3){0.0f, 0.0f, 0.0f}, 32.0f, RAYWHITE);
-        DrawCube(the_default.position, 1.0f, 1.0f, 1.0f, VIOLET);
-        for (int i = -16; i <= 16; i++) {
-            DrawModel(fence, (Vector3){i, 0, -16}, 1, RAYWHITE);
-            DrawModel(fence, (Vector3){i, 0, 16}, 1, RAYWHITE);
-            DrawModelEx(fence,(Vector3){-16, 0, i}, (Vector3){0, 1, 0}, 90,
-                        (Vector3){1, 1, 1}, RAYWHITE);
-
-            DrawModelEx(fence, (Vector3){16, 0, i}, (Vector3){0, 1, 0}, 90,
-                        (Vector3){1, 1, 1}, RAYWHITE);
-        }
-        
-        EndMode3D();
-
-        /* 2D UI */
-        snprintf(koins_txt, 64, "Koins: %d", player.koins);
-        int title_width = MeasureText(title, 32);
-        DrawText(title, (SCREEN_X - title_width) / 2, 10, 32, RAYWHITE);
-        DrawText(koins_txt, 20, 50, 24, GOLD);
-        DrawFPS(10, 10);
-        EndDrawing();
+        Render3D(camera, kitty, grass, fence, cat_position, &the_default);
+        Render2D(title, &player);
     }
 
     UnloadModel(kitty);

@@ -2,6 +2,9 @@
 #define TYPES_H
 #include <raylib.h>
 
+#define SCREEN_X GetScreenWidth()
+#define SCREEN_Y GetScreenHeight()
+
 typedef struct {
     char *model;
     bool hit;

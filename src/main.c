@@ -82,9 +82,8 @@ int main(void) {
         } else {
             update_meowcube(&the_default, cat_position, &player);
 
-            /* FIXME: Make it check if the player is next to the square. */
-            if (IsKeyPressed(KEY_E)) {
-                the_default.held = true;
+            if (IsKeyPressed(KEY_E) && Vector3Distance(the_default.position, camera.position) <= 2.0f) {
+                    the_default.held = true;
             }
         }
 

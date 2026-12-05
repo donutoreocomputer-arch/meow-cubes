@@ -3,8 +3,21 @@
 #include "types.h"
 #include "render.h"
 
-void Render3D(Camera3D camera, Model kitty, Model grass, Model fence,
-              Vector3 cat_position, MeowCube *the_default) {
+void RenderInit(void) {
+    kitty = LoadModel("assets/kitty.glb");
+    grass = LoadModel("assets/grass.glb");
+    fence = LoadModel("assets/fence.glb");
+    shop = LoadTexture("assets/textures/shop.png");
+}
+
+void RenderEnd(void) {
+    UnloadModel(kitty); 
+    UnloadModel(grass);
+    UnloadModel(fence);
+    UnloadTexture(shop);
+}
+
+void Render3D(Camera3D camera, Vector3 cat_position, MeowCube *the_default) {
     BeginMode3D(camera);
 
     DrawModel(kitty, cat_position, 1.0f, RAYWHITE);
@@ -28,8 +41,11 @@ void Render2D(const char *title, Player *player) {
     char koins_txt[64];
     snprintf(koins_txt, 64, "Koins: %d", player->koins);
     int title_width = MeasureText(title, 32);
+
     DrawText(title, (SCREEN_X - title_width) / 2, 10, 32, RAYWHITE);
     DrawText(koins_txt, 20, 50, 24, GOLD);
+    DrawTexture(shop, 10, SCREEN_Y - shop.height, RAYWHITE);
     DrawFPS(10, 10);
+
     EndDrawing();
 }

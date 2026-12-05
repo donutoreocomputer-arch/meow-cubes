@@ -32,14 +32,11 @@ int main(void) {
     InitWindow(1920, 1080, "Meow Cubes");
     SetTargetFPS(120); /* Do not remove, except if you want coil whine. */
     DisableCursor();
+    RenderInit();
 
     /* Initialize variables */
     char *title = "Meow Cubes v0";
     Vector3 cat_position = { 0.0f, 0.0f, 0.0f };
-    Model kitty = LoadModel("assets/animal-cat.glb");
-    Model grass = LoadModel("assets/grass.glb");
-    Model fence = LoadModel("assets/fence.glb");
-
     MeowCube the_default = {
         .model = "5-Year-Old Sister's cube",
         .hit = false,
@@ -64,7 +61,6 @@ int main(void) {
     while (!WindowShouldClose()) {
         UpdateCamera(&camera, CAMERA_FIRST_PERSON);
         check_fence_collision(&camera);
-        BeginDrawing();
         ClearBackground(DARKGRAY);
         if (the_default.held == true) {
             Vector3 direction = Vector3Subtract(camera.target,camera.position);
@@ -84,13 +80,11 @@ int main(void) {
             }
         }
 
-        Render3D(camera, kitty, grass, fence, cat_position, &the_default);
+        Render3D(camera, cat_position, &the_default);
         Render2D(title, &player);
     }
 
-    UnloadModel(kitty);
-    UnloadModel(grass);
-    UnloadModel(fence);
+    RenderEnd();
     CloseWindow();
     return 0;
 }
